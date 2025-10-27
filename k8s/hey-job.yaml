@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hey-demo
+  namespace: apps
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: hey
+          image: rakyll/hey
+          args: ["-z","5m","-q","50","http://demo.apps.svc.cluster.local/hello"]

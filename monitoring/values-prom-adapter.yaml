@@ -1,0 +1,14 @@
+# Minimal Prometheus Adapter values to expose app_requests_per_second per Pod
+rules:
+  default: false
+  custom:
+    - seriesQuery: 'app_requests_total{namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: { resource: "namespace" }
+          pod: { resource: "pod" }
+      name:
+        matches: "^(.*)_total$"
+        as: "${1}_per_second"   # => app_requests_per_second
+      metricsQuery: |
+        sum(rate(<<.Series>>{<<.LabelMatchers>>}[2m])) by (<<.GroupBy>>)
